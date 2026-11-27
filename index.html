@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2440">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Durham Attack · Triple Ball Tracker</title>
+<style>
+:root{
+  --bg:#f3f5f9; --card:#fff; --ink:#122033; --muted:#64748b; --line:#dfe4ec;
+  --navy:#0f2440; --accent:#e8711a; --win:#15803d; --winbg:#e7f6ec; --loss:#b42318; --lossbg:#fdecea;
+  --chip:#eef2f7; --hi:#fff4e6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--navy);color:#fff;padding:12px 16px calc(12px) ;position:sticky;top:0;z-index:5}
+header .t{font-weight:800;letter-spacing:.06em;font-size:14px}
+header .s{font-size:12px;opacity:.7}
+main{max-width:820px;margin:0 auto;padding:12px 12px 96px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 2px 12px;font-size:12px;font-weight:600;color:var(--muted)}
+nav button .i{display:block;font-size:19px;line-height:1.2}
+nav button.on{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.muted{color:var(--muted)} .small{font-size:12px}
+select,input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dan{color:var(--loss)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 14px;font:inherit;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--navy);color:#fff}
+.score{display:flex;align-items:center;justify-content:center;gap:18px;padding:4px 0 2px}
+.score .n{font-size:44px;font-weight:800;line-height:1}
+.score .l{font-size:11px;letter-spacing:.1em;color:var(--muted);text-align:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--chip);color:var(--muted)}
+.pill.W{background:var(--winbg);color:var(--win)} .pill.L{background:var(--lossbg);color:var(--loss)}
+.pill.Live{background:var(--hi);color:var(--accent)} .pill.Final{background:var(--navy);color:#fff}
+.rotbar{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rotbar .big{font-size:20px;font-weight:800}
+.rotchips{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.rotchips button{width:40px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700}
+.rotchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.court{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;background:#f7e9d7;border:2px solid #d9b98f;border-radius:10px;padding:8px;position:relative}
+.court .net{grid-column:1/-1;text-align:center;font-size:10px;letter-spacing:.2em;color:#8a6a43;border-bottom:3px solid #8a6a43;padding-bottom:2px;margin-bottom:2px}
+.court .p{background:#fff;border-radius:8px;text-align:center;padding:6px 2px}
+.court .p b{display:block;font-size:22px}
+.court .p span{font-size:10px;color:var(--muted)}
+.court .p.srv{outline:3px solid var(--accent)}
+.court .p em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tap{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;min-height:58px;font:inherit;font-weight:700;padding:8px 6px;cursor:pointer;user-select:none;touch-action:manipulation}
+.tap .c{display:block;font-size:20px;font-weight:800}
+.tap .k{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.tap.w{background:var(--winbg);border-color:#bfe3cb;color:var(--win)}
+.tap.lo{background:var(--lossbg);border-color:#f3c5c0;color:var(--loss)}
+.tap:active{transform:scale(.96)}
+.lbl{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.cat{font-size:12px;font-weight:700;color:var(--ink);margin:2px 0 4px}
+.sticky{position:sticky;bottom:72px;z-index:4;display:flex;gap:8px}
+.sticky .btn{flex:1;box-shadow:0 4px 14px rgba(15,36,64,.15)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+td.pp{line-height:1.15}
+td.best{background:var(--hi);font-weight:800;color:var(--accent)}
+td.low{color:#a0aec0}
+td input{width:52px;padding:4px;text-align:right}
+.mcard{cursor:pointer}
+.mcard .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mcard .nm{font-weight:700}
+.setrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:99px;padding:6px 6px 6px 12px;font-weight:800}
+.chip button{border:0;background:#fff;border-radius:99px;width:24px;height:24px;cursor:pointer;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.kpi{background:var(--chip);border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--chip);border-radius:9px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--accent)}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+.lineup{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lineup label{font-size:11px;color:var(--muted);display:block}
+.lineup select{width:100%}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:.95}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+@media (min-width:640px){.grid4w{grid-template-columns:repeat(4,1fr)!important}}
+</style>
+</head>
+<body>
+<header><div class="t">DURHAM ATTACK · TRIPLE BALL</div><div class="s" id="sub">Season tracker</div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<script>
+"use strict";
+/* ---------- constants ---------- */
+const STORE='da-power-v1';
+const KEYS=['osW','osL','rcW','rcL','fuW','fuL','ftW','ftL','he','si','so','sr0','sr1','sr2','sr3','fb0','fb1','fb2','fb3'];
+const LABEL={osW:'Our serve W',osL:'Our serve L',rcW:'Receive W',rcL:'Receive L',fuW:'Free to us W',fuL:'Free to us L',ftW:'Free to them W',ftL:'Free to them L',
+  he:'Hitting errors',si:'Serves in',so:'Serves out',sr0:'SR 0',sr1:'SR 1',sr2:'SR 2',sr3:'SR 3',fb0:'FB 0',fb1:'FB 1',fb2:'FB 2',fb3:'FB 3'};
+const WK=['osW','rcW','fuW','ftW'], LK=['osL','rcL','fuL','ftL'];
+const RALLY=[['os','Our serve'],['rc','Receive'],['fu','Free to us'],['ft','Free to them']];
+const SMOOTH=4;          // rallies of "team average" blended into each player/position estimate
+const LOWN=5;            // fewer rallies than this = low sample
+
+/* ---------- state ---------- */
+let S=null;
+const ui={tab:'live',matchId:null,setIdx:0,openMatch:null,rf:{ev:0,m:0,s:0}};
+const mod6=x=>((x%6)+6)%6;
+const blankRot=()=>Object.fromEntries(KEYS.map(k=>[k,0]));
+const newSet=()=>({lineup:['','','','','',''],startRot:1,curRot:1,status:'',rot:{1:blankRot(),2:blankRot(),3:blankRot(),4:blankRot(),5:blankRot(),6:blankRot()}});
+const defaultState=()=>({v:1,team:'Durham Attack',roster:['3','4','6','7','11','12','13','17','21','24','27','50'],events:[{id:1,name:'Event 1'}],matches:[],log:[]});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+const sortNums=a=>a.slice().sort((x,y)=>(parseFloat(x)||0)-(parseFloat(y)||0)||String(x).localeCompare(String(y)));
+
+function normalize(st){
+  st.roster=st.roster||[]; st.events=st.events||[]; st.matches=st.matches||[]; st.log=st.log||[];
+  for(const m of st.matches){
+    m.sets=m.sets||[newSet(),newSet(),newSet()];
+    while(m.sets.length<3)m.sets.push(newSet());
+    for(const s of m.sets){ s.rot=s.rot||{}; for(let r=1;r<=6;r++){s.rot[r]=Object.assign(blankRot(),s.rot[r]||{});} s.lineup=(s.lineup||[]).concat(['','','','','','']).slice(0,6).map(x=>x==null?'':String(x)); s.startRot=+s.startRot||1; s.curRot=+s.curRot||s.startRot; s.status=s.status||''; }
+  }
+  return st;
+}
+function save(){ try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){toast('Could not save on this device');} }
+async function load(){
+  let raw=null; try{raw=localStorage.getItem(STORE);}catch(e){}
+  if(raw){ try{S=normalize(JSON.parse(raw));}catch(e){S=null;} }
+  if(!S){ try{const r=await fetch('data.json',{cache:'no-store'}); if(r.ok){S=normalize(await r.json()); save();}}catch(e){} }
+  if(!S){ S=defaultState(); save(); }
+  if(!ui.matchId && S.matches.length) ui.matchId=S.matches[S.matches.length-1].id;
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1400);}
+
+/* ---------- calculations ---------- */
+const getMatch=id=>S.matches.find(m=>m.id===id);
+const evName=id=>(S.events.find(e=>e.id===+id)||{}).name||'';
+const sumKeys=(o,ks)=>ks.reduce((a,k)=>a+(o[k]||0),0);
+function setTotals(set){const t=blankRot();for(let r=1;r<=6;r++)for(const k of KEYS)t[k]+=set.rot[r][k];return t;}
+function setScore(set){const t=setTotals(set);return {W:sumKeys(t,WK),L:sumKeys(t,LK)};}
+const setUsed=set=>set.status!==''||KEYS.some(k=>setTotals(set)[k]>0);
+function matchCalc(m){
+  let sw=0,sl=0,rw=0,rl=0;
+  m.sets.forEach(s=>{const sc=setScore(s);rw+=sc.W;rl+=sc.L;if(s.status==='Final'){if(sc.W>sc.L)sw++;else if(sc.L>sc.W)sl++;}});
+  let res='';if(m.status==='Final'&&sw+sl>0)res=sw>sl?'W':sl>sw?'L':'Tie';
+  return {sw,sl,rw,rl,res};
+}
+function playerAt(set,r,p){return set.lineup[mod6(p-1+r-set.startRot)]||'';}
+function fmtDate(d){if(!d)return'';const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString(undefined,{month:'short',day:'numeric'});}
+function derived(t){
+  const srN=t.sr0+t.sr1+t.sr2+t.sr3, fbN=t.fb0+t.fb1+t.fb2+t.fb3;
+  return {serve:pct(t.si,t.si+t.so),srAvg:srN?((t.sr1+2*t.sr2+3*t.sr3)/srN).toFixed(2):'–',fbAvg:fbN?((t.fb1+2*t.fb2+3*t.fb3)/fbN).toFixed(2):'–',srN,fbN};
+}
+/* sets matching review filter */
+function filteredSets(f){
+  const out=[];
+  for(const m of S.matches){
+    if(f.ev&&+m.eventId!==+f.ev)continue;
+    if(f.m&&m.id!==f.m)continue;
+    m.sets.forEach((s,i)=>{if(f.s&&i+1!==+f.s)return;if(setUsed(s))out.push({m,i,s});});
+  }
+  return out;
+}
+
+/* ---------- mutations ---------- */
+function curSet(){const m=getMatch(ui.matchId);return m?m.sets[ui.setIdx]:null;}
+function bump(k,d){
+  const m=getMatch(ui.matchId);if(!m)return;const s=m.sets[ui.setIdx];
+  if(s.status==='Final'){toast('Set is Final — switch to Live to edit');return;}
+  const r=s.curRot;if(d<0&&s.rot[r][k]<=0)return;
+  s.rot[r][k]+=d; if(!s.status)s.status='Live'; if(!m.status)m.status='Live';
+  S.log.push({m:m.id,s:ui.setIdx,r,k,d}); if(S.log.length>300)S.log.shift();
+  if(navigator.vibrate)navigator.vibrate(12);
+  save();render();
+}
+function undo(){
+  const e=S.log.pop();if(!e){toast('Nothing to undo');return;}
+  const m=getMatch(e.m);if(m){const s=m.sets[e.s];s.rot[e.r][e.k]=Math.max(0,s.rot[e.r][e.k]-e.d);ui.matchId=e.m;ui.setIdx=e.s;s.curRot=e.r;}
+  toast('Undid '+LABEL[e.k]+' (R'+e.r+')');save();render();
+}
+function addMatch(){
+  const last=S.matches[S.matches.length-1];
+  const no=S.matches.reduce((a,m)=>Math.max(a,m.no||0),0)+1;
+  const m={id:'m'+Date.now().toString(36),no,eventId:last?last.eventId:(S.events[0]?S.events[0].id:''),date:new Date().toISOString().slice(0,10),opponent:'',status:'',sets:[newSet(),newSet(),newSet()]};
+  if(last){m.sets[0].lineup=last.sets[0].lineup.slice();}
+  S.matches.push(m);ui.matchId=m.id;ui.setIdx=0;ui.openMatch=m.id;save();render();
+}
+
+/* ---------- views ---------- */
+const TABS=[['live','●','Live'],['matches','≡','Matches'],['review','◎','Review'],['season','▤','Season'],['team','#','Team']];
+function renderNav(){document.getElementById('nav').innerHTML=TABS.map(([k,i,l])=>`<button data-act="tab" data-v="${k}" class="${ui.tab===k?'on':''}"><span class="i">${i}</span>${l}</button>`).join('');}
+function render(){
+  renderNav();
+  const v={live:vLive,matches:vMatches,review:vReview,season:vSeason,team:vTeam}[ui.tab];
+  document.getElementById('app').innerHTML=v();
+  const sub=document.getElementById('sub');sub.textContent=S.team+' · '+S.matches.length+' match'+(S.matches.length===1?'':'es')+' · saved on this device';
+}
+function matchLabel(m){return 'G'+m.no+(m.opponent?' · '+m.opponent:'')+(m.date?' · '+fmtDate(m.date):'');}
+function courtHTML(set,r,extra){
+  const cell=p=>{const n=playerAt(set,r,p);return `<div class="p ${p===1?'srv':''}"><b>${n?'#'+esc(n):'–'}</b><span>P${p}${p===1?' · serve':''}</span>${extra?extra(p,n):''}</div>`;};
+  return `<div class="court"><div class="net">NET · FRONT ROW</div>${[4,3,2,5,6,1].map(cell).join('')}</div>`;
+}
+function vLive(){
+  if(!S.matches.length)return `<div class="card empty"><h3>No matches yet</h3><p>Add your first match to start tracking.</p><button class="btn acc" data-act="addMatch">+ Add match</button></div>`;
+  let m=getMatch(ui.matchId);if(!m){m=S.matches[S.matches.length-1];ui.matchId=m.id;}
+  const s=m.sets[ui.setIdx],r=s.curRot,ro=s.rot[r],sc=setScore(s),mc=matchCalc(m);
+  const opts=S.matches.map(x=>`<option value="${x.id}" ${x.id===m.id?'selected':''}>${esc(matchLabel(x))}</option>`).join('');
+  const tap=(k,cls,title,sub)=>`<button class="tap ${cls}" data-act="bump" data-k="${k}"><span class="c">${ro[k]}</span><span class="k">${title}</span>${sub?`<span class="k">${sub}</span>`:''}</button>`;
+  const lineupOk=s.lineup.filter(Boolean).length===6;
+  return `
+  <div class="card">
+    <div class="row"><select class="grow" data-ch="pickMatch">${opts}</select></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+      <div class="seg">${[0,1,2].map(i=>`<button data-act="pickSet" data-v="${i}" class="${ui.setIdx===i?'on':''}">Set ${i+1}</button>`).join('')}</div>
+      <div class="seg">${['Live','Final'].map(x=>`<button data-act="setStatus" data-v="${x}" class="${s.status===x?'on':''}">${x}</button>`).join('')}</div>
+    </div>
+    <div class="score"><div><div class="n" style="color:var(--win)">${sc.W}</div><div class="l">US</div></div><div class="muted" style="font-size:22px">–</div><div><div class="n" style="color:var(--loss)">${sc.L}</div><div class="l">THEM</div></div></div>
+    <div class="muted small" style="text-align:center">${esc(evName(m.eventId))} · Match sets ${mc.sw}–${mc.sl}${s.status==='Final'?` · <a href="#" data-act="reviewSet" data-m="${m.id}" data-s="${ui.setIdx+1}">See best positions for this set →</a>`:''}</div>
+  </div>
+  <div class="card">
+    <div class="rotbar"><button class="btn" data-act="rot" data-v="-1">◀</button><div style="text-align:center"><div class="big">Rotation ${r}</div><div class="muted small">Server #${esc(playerAt(s,r,1)||'–')} · R${r}: ${sumKeys(ro,WK)}–${sumKeys(ro,LK)}</div></div><button class="btn pri" data-act="rot" data-v="1">Rotate ▶</button></div>
+    <div class="rotchips">${[1,2,3,4,5,6].map(i=>`<button data-act="rotTo" data-v="${i}" class="${i===r?'on':''}">${i}</button>`).join('')}</div>
+    ${courtHTML(s,r)}
+    ${lineupOk?'':`<div class="note">⚠ Set the starting lineup below so the court and best-position stats know who's where.</div>`}
+  </div>
+  <div class="card">
+    <div class="lbl" style="margin-top:0">Rally outcomes · rotation ${r}</div>
+    ${RALLY.map(([p,name])=>`<div class="cat">${name}</div><div class="grid2" style="margin-bottom:8px">${tap(p+'W','w','Won')}${tap(p+'L','lo','Lost')}</div>`).join('')}
+    <div class="lbl">Serving & hitting</div>
+    <div class="grid3">${tap('si','','Serve in')}${tap('so','lo','Serve out')}${tap('he','lo','Hitting error')}</div>
+    <div class="lbl">Serve receive (0–3)</div>
+    <div class="grid4">${[0,1,2,3].map(i=>tap('sr'+i,'','SR '+i)).join('')}</div>
+    <div class="lbl">Free ball pass (0–3)</div>
+    <div class="grid4">${[0,1,2,3].map(i=>tap('fb'+i,'','FB '+i)).join('')}</div>
+  </div>
+  <div class="sticky"><button class="btn" data-act="undo">↶ Undo last</button><button class="btn pri" data-act="rot" data-v="1">Rotate ▶</button></div>
+  <div class="card" style="margin-top:12px">
+    <details ${lineupOk?'':'open'}><summary>Starting lineup · Set ${ui.setIdx+1}</summary>
+      <div class="lineup" style="margin-top:8px">${[4,3,2,5,6,1].map(p=>`<div><label>P${p}${p===1?' (serve)':''}</label><select data-ch="lineup" data-p="${p}"><option value="">–</option>${sortNums(S.roster).map(n=>`<option ${s.lineup[p-1]===n?'selected':''}>${esc(n)}</option>`).join('')}${s.lineup[p-1]&&!S.roster.includes(s.lineup[p-1])?`<option selected>${esc(s.lineup[p-1])}</option>`:''}</select></div>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><label class="small muted">Starting rotation</label><select data-ch="startRot">${[1,2,3,4,5,6].map(i=>`<option ${s.startRot===i?'selected':''}>${i}</option>`).join('')}</select>
+      ${ui.setIdx>0?`<button class="btn sm" data-act="copyLineup">Copy from Set ${ui.setIdx}</button>`:''}</div>
+      ${dupWarn(s.lineup)}
+      <div class="note">Lineup is entered as it stands in starting rotation (P1 serves first).</div>
+    </details>
+  </div>
+  <div class="card">
+    <details><summary>Edit tallies (corrections)</summary>
+      <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Stat</th>${[1,2,3,4,5,6].map(i=>`<th>R${i}</th>`).join('')}</tr></thead><tbody>
+      ${KEYS.map(k=>`<tr><td>${LABEL[k]}</td>${[1,2,3,4,5,6].map(i=>`<td><input type="number" min="0" inputmode="numeric" value="${s.rot[i][k]}" data-ch="cell" data-r="${i}" data-k="${k}"></td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>
+    </details>
+  </div>`;
+}
+function dupWarn(l){const f=l.filter(Boolean);return new Set(f).size!==f.length?`<div class="note" style="color:var(--loss)">⚠ The same number is in two spots.</div>`:'';}
+
+function vMatches(){
+  const list=S.matches.slice().reverse().map(m=>{
+    const c=matchCalc(m),open=ui.openMatch===m.id;
+    return `<div class="card mcard">
+      <div class="top" data-act="toggleMatch" data-v="${m.id}"><div><div class="nm">Game ${m.no} ${m.opponent?'· vs '+esc(m.opponent):''}</div><div class="muted small">${esc(evName(m.eventId))}${m.date?' · '+fmtDate(m.date):''}</div></div>
+      <div style="text-align:right">${c.res?`<span class="pill ${c.res}">${c.res}</span>`:m.status?`<span class="pill ${m.status}">${m.status}</span>`:''}<div class="small muted">Sets ${c.sw}–${c.sl} · Rallies ${c.rw}–${c.rl}</div></div></div>
+      ${open?`<div style="margin-top:10px">
+        <div class="grid2"><div><label class="small muted">Tournament</label><select style="width:100%" data-ch="mEvent" data-id="${m.id}"><option value="">–</option>${S.events.map(e=>`<option value="${e.id}" ${+m.eventId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>
+        <div><label class="small muted">Date</label><input style="width:100%" type="date" value="${esc(m.date)}" data-ch="mDate" data-id="${m.id}"></div></div>
+        <div style="margin-top:8px"><label class="small muted">Opponent</label><input style="width:100%" value="${esc(m.opponent)}" placeholder="Opponent" data-ch="mOpp" data-id="${m.id}"></div>
+        <div class="row" style="margin:10px 0"><span class="small muted">Match status</span><div class="seg">${['Live','Final'].map(x=>`<button data-act="mStatus" data-id="${m.id}" data-v="${x}" class="${m.status===x?'on':''}">${x}</button>`).join('')}</div></div>
+        ${m.sets.map((s,i)=>{const sc=setScore(s);return `<div class="setrow"><b>Set ${i+1}</b>${s.status?`<span class="pill ${s.status}">${s.status}</span>`:'<span class="pill">not played</span>'}<span class="grow">${sc.W}–${sc.L}</span><button class="btn sm" data-act="openSet" data-id="${m.id}" data-v="${i}">Track</button>${setUsed(s)?`<button class="btn sm" data-act="reviewSet" data-m="${m.id}" data-s="${i+1}">Review</button>`:''}</div>`;}).join('')}
+        <div class="row" style="margin-top:10px"><button class="btn sm" data-act="reviewMatch" data-m="${m.id}">Review match</button><span class="grow"></span><button class="btn sm dan" data-act="delMatch" data-id="${m.id}">Delete match</button></div>
+      </div>`:''}
+    </div>`;}).join('');
+  return `<div class="row" style="margin-bottom:12px"><h2 class="grow" style="margin:0">Match register</h2><button class="btn acc" data-act="addMatch">+ Add match</button></div>${list||'<div class="card empty">No matches yet.</div>'}
+  <div class="note">A set counts toward the record once it's marked Final. Mark the match Final when play ends; leave an unused third set alone.</div>`;
+}
+
+function reviewFilters(){
+  const f=ui.rf;
+  const ms=S.matches.filter(m=>!f.ev||+m.eventId===+f.ev);
+  return `<div class="card"><div class="grid3">
+    <div><label class="small muted">Tournament</label><select style="width:100%" data-ch="rfEv"><option value="0">All</option>${S.events.map(e=>`<option value="${e.id}" ${+f.ev===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>
+    <div><label class="small muted">Match</label><select style="width:100%" data-ch="rfM"><option value="0">All</option>${ms.map(m=>`<option value="${m.id}" ${f.m===m.id?'selected':''}>${esc(matchLabel(m))}</option>`).join('')}</select></div>
+    <div><label class="small muted">Set</label><select style="width:100%" data-ch="rfS"><option value="0">All</option>${[1,2,3].map(i=>`<option value="${i}" ${+f.s===i?'selected':''}>Set ${i}</option>`).join('')}</select></div>
+  </div></div>`;
+}
+function vReview(){
+  const sets=filteredSets(ui.rf);
+  const head=reviewFilters();
+  if(!sets.length)return head+'<div class="card empty">No tracked sets match this filter yet.</div>';
+  /* by rotation */
+  const R={};for(let r=1;r<=6;r++)R[r]=blankRot();
+  const PP={};   // PP[num][pos]={W,L}
+  const SV={};   // by server
+  let TW=0,TL=0;
+  for(const {s} of sets){
+    for(let r=1;r<=6;r++){
+      const ro=s.rot[r];for(const k of KEYS)R[r][k]+=ro[k];
+      const W=sumKeys(ro,WK),L=sumKeys(ro,LK);TW+=W;TL+=L;
+      if(W+L)for(let p=1;p<=6;p++){const n=playerAt(s,r,p);if(!n)continue;PP[n]=PP[n]||{};PP[n][p]=PP[n][p]||{W:0,L:0};PP[n][p].W+=W;PP[n][p].L+=L;}
+      const sv=playerAt(s,r,1);if(sv){SV[sv]=SV[sv]||{si:0,so:0,osW:0,osL:0};for(const k of ['si','so','osW','osL'])SV[sv][k]+=ro[k];}
+    }
+  }
+  const rows=[1,2,3,4,5,6].map(r=>{const W=sumKeys(R[r],WK),L=sumKeys(R[r],LK);return {r,W,L,n:W+L,p:W+L?W/(W+L):null};});
+  rows.forEach(x=>x.rank=x.n?1+rows.filter(y=>y.n&&y.p>x.p).length:'');
+  const rotTable=`<div class="card"><h2>By rotation</h2><div class="scroll"><table><thead><tr><th>Rot</th><th>W</th><th>L</th><th>Rallies</th><th>Win %</th><th></th><th>Rank</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td>R${x.r}</td><td>${x.W}</td><td>${x.L}</td><td>${x.n}</td><td>${x.n?Math.round(100*x.p)+'%':'–'}</td><td><div class="bar"><i style="width:${x.n?Math.round(100*x.p):0}%"></i></div></td><td>${x.rank?(x.rank===1?'<b style="color:var(--accent)">1</b>':x.rank):''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <details style="margin-top:8px"><summary>Full breakdown by rotation</summary><div class="scroll"><table><thead><tr><th>Stat</th>${[1,2,3,4,5,6].map(i=>`<th>R${i}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+    ${KEYS.map(k=>`<tr><td>${LABEL[k]}</td>${[1,2,3,4,5,6].map(i=>`<td>${R[i][k]}</td>`).join('')}<td><b>${[1,2,3,4,5,6].reduce((a,i)=>a+R[i][k],0)}</b></td></tr>`).join('')}
+    </tbody></table></div></details></div>`;
+  /* best position per player */
+  const avg=TW+TL?TW/(TW+TL):.5;
+  const est=(n,p)=>{const c=(PP[n]||{})[p];if(!c)return null;return (c.W+SMOOTH*avg)/(c.W+c.L+SMOOTH);};
+  const players=sortNums(Object.keys(PP));
+  const bestPos={};
+  for(const n of players){let b=null,bv=-1;for(let p=1;p<=6;p++){const e=est(n,p);if(e!=null&&e>bv){bv=e;b=p;}}bestPos[n]=b;}
+  const ppTable=`<div class="card"><h2>Best position for each player</h2><div class="scroll"><table><thead><tr><th>#</th>${[1,2,3,4,5,6].map(p=>`<th>P${p}</th>`).join('')}<th>Best</th></tr></thead><tbody>
+    ${players.map(n=>`<tr><td><b>#${esc(n)}</b></td>${[1,2,3,4,5,6].map(p=>{const c=PP[n][p];if(!c)return '<td class="low">–</td>';const t=c.W+c.L;return `<td class="pp ${bestPos[n]===p?'best':t<LOWN?'low':''}">${pct(c.W,t)}<br><span class="small muted">${c.W}-${c.L}</span></td>`;}).join('')}<td><b>P${bestPos[n]}</b></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="note">Every rally in a rotation counts for all six players on the court, at the spot each one was in. Highlight = the player's best spot. Grey = under ${LOWN} rallies, so read it with caution.</div></div>`;
+  /* top lineup: one player per position, maximize total estimated win % */
+  let best={v:-1,pick:[]};
+  const pick=[],used=new Set();
+  (function dfs(p,acc){
+    if(p>6){if(acc>best.v)best={v:acc,pick:pick.slice()};return;}
+    let any=false;
+    for(const n of players){if(used.has(n))continue;const e=est(n,p);if(e==null)continue;any=true;used.add(n);pick.push(n);dfs(p+1,acc+e);pick.pop();used.delete(n);}
+    if(!any){pick.push('');dfs(p+1,acc);pick.pop();}
+  })(1,0);
+  const fake={lineup:best.pick.concat(['','','','','','']).slice(0,6),startRot:1};
+  const topLineup=`<div class="card"><h2>Top lineup</h2>
+    ${courtHTML(fake,1,(p,n)=>{if(!n)return '';const c=PP[n][p];return `<em>${pct(c.W,c.W+c.L)} · ${c.W+c.L} rallies</em>`;})}
+    <div class="note">Puts each player in a different spot to get the highest combined win %, using only spots each player has actually played. Estimates are pulled toward the team average (${Math.round(avg*100)}%) when there are only a few rallies, so one lucky rally doesn't decide it. Use it as a conversation starter, not a rule.</div>
+    ${players.length?`<button class="btn sm" style="margin-top:8px" data-act="useTop" data-v="${esc(fake.lineup.join(','))}">Use as Set lineup in Live</button>`:''}
+  </div>`;
+  /* by server */
+  const svRows=sortNums(Object.keys(SV)).filter(n=>SV[n].si+SV[n].so+SV[n].osW+SV[n].osL>0);
+  const svTable=`<div class="card"><h2>By server (player in P1)</h2><div class="scroll"><table><thead><tr><th>#</th><th>Serves in</th><th>Out</th><th>Serve %</th><th>Our serve W–L</th><th>Win %</th></tr></thead><tbody>
+    ${svRows.map(n=>{const v=SV[n];return `<tr><td><b>#${esc(n)}</b></td><td>${v.si}</td><td>${v.so}</td><td>${pct(v.si,v.si+v.so)}</td><td>${v.osW}–${v.osL}</td><td>${pct(v.osW,v.osW+v.osL)}</td></tr>`;}).join('')}
+    </tbody></table></div></div>`;
+  const scope=`<div class="muted small" style="margin:-4px 0 10px 4px">${sets.length} set${sets.length===1?'':'s'} · rallies ${TW}–${TL} (${pct(TW,TW+TL)})</div>`;
+  return head+scope+topLineup+ppTable+rotTable+svTable;
+}
+
+function vSeason(){
+  const all=filteredSets({ev:0,m:0,s:0});
+  const T=blankRot();for(const {s} of all){const t=setTotals(s);for(const k of KEYS)T[k]+=t[k];}
+  let mw=0,ml=0,mt=0,sw=0,sl=0;for(const m of S.matches){const c=matchCalc(m);sw+=c.sw;sl+=c.sl;if(c.res==='W')mw++;else if(c.res==='L')ml++;else if(c.res==='Tie')mt++;}
+  const RW=sumKeys(T,WK),RL=sumKeys(T,LK),d=derived(T);
+  const evRows=S.events.map(e=>{const ms=S.matches.filter(m=>+m.eventId===e.id);let a={mw:0,ml:0,sw:0,sl:0,rw:0,rl:0};ms.forEach(m=>{const c=matchCalc(m);a.sw+=c.sw;a.sl+=c.sl;a.rw+=c.rw;a.rl+=c.rl;if(c.res==='W')a.mw++;if(c.res==='L')a.ml++;});return {e,n:ms.length,...a};});
+  return `<div class="card"><h2>Season</h2><div class="kpis">
+    <div class="kpi"><b>${mw}–${ml}${mt?'–'+mt:''}</b><span>Matches W–L</span></div>
+    <div class="kpi"><b>${sw}–${sl}</b><span>Sets W–L</span></div>
+    <div class="kpi"><b>${pct(RW,RW+RL)}</b><span>Rally win % (${RW}–${RL})</span></div>
+    <div class="kpi"><b>${d.serve}</b><span>Serves in</span></div>
+    <div class="kpi"><b>${d.srAvg}</b><span>Serve-receive avg (0–3)</span></div>
+    <div class="kpi"><b>${d.fbAvg}</b><span>Free-ball pass avg (0–3)</span></div>
+  </div><div class="note">Match and set records use Final results. Rally totals include sets still in progress.</div></div>
+  <div class="card"><h2>Tournaments</h2><div class="scroll"><table><thead><tr><th>Tournament</th><th>Matches</th><th>W–L</th><th>Sets</th><th>Rallies</th><th>Win %</th><th></th></tr></thead><tbody>
+  ${evRows.map(x=>`<tr><td>${esc(x.e.name)}</td><td>${x.n}</td><td>${x.mw}–${x.ml}</td><td>${x.sw}–${x.sl}</td><td>${x.rw}–${x.rl}</td><td>${pct(x.rw,x.rw+x.rl)}</td><td><button class="btn sm" data-act="reviewEv" data-v="${x.e.id}">Review</button></td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h2>All stats</h2><div class="scroll"><table><tbody>${KEYS.map(k=>`<tr><td>${LABEL[k]}</td><td><b>${T[k]}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function vTeam(){
+  return `<div class="card"><h2>Roster · jersey numbers</h2>
+    <div class="chips">${sortNums(S.roster).map(n=>`<span class="chip">#${esc(n)}<button data-act="delNum" data-v="${esc(n)}" aria-label="Remove">×</button></span>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><input id="newNum" inputmode="numeric" placeholder="Number" style="width:110px"><button class="btn" data-act="addNum">Add</button></div>
+    <div class="note">Only numbers are stored — no names anywhere in the app or its files.</div></div>
+  <div class="card"><h2>Tournaments</h2>
+    ${S.events.map(e=>`<div class="row" style="margin-bottom:8px"><span class="muted small" style="width:24px">${e.id}</span><input class="grow" value="${esc(e.name)}" data-ch="evName" data-id="${e.id}"><button class="btn sm dan" data-act="delEv" data-v="${e.id}">×</button></div>`).join('')}
+    <button class="btn" data-act="addEv">+ Add tournament</button>
+    <div class="note">Use one tournament across every day of an event.</div></div>
+  <div class="card"><h2>Data & backup</h2>
+    <div class="note" style="margin-top:0;margin-bottom:10px">Everything saves automatically in this browser. Download a backup after each tournament, and use Import to move it to another phone or laptop.</div>
+    <div class="row"><button class="btn pri" data-act="export">Download backup (.json)</button><button class="btn" data-act="import">Import backup</button><button class="btn" data-act="csv">Download CSV</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-act="loadSite">Load data.json from site</button><button class="btn sm dan" data-act="reset">Erase this device</button></div>
+    <div class="note">Tip: upload your backup to the repo as <code>data.json</code> and any new device that opens the site starts with it.</div></div>`;
+}
+
+/* ---------- export ---------- */
+function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function csv(){
+  const head=['game','tournament','date','opponent','match_status','set','set_status','rotation','server',...KEYS.map(k=>LABEL[k])];
+  const lines=[head];
+  for(const m of S.matches)m.sets.forEach((s,i)=>{if(!setUsed(s))return;for(let r=1;r<=6;r++)lines.push([m.no,evName(m.eventId),m.date,m.opponent,m.status,i+1,s.status,r,playerAt(s,r,1),...KEYS.map(k=>s.rot[r][k])]);});
+  return lines.map(l=>l.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\n');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,v=el.dataset.v;
+  if(el.tagName==='A')e.preventDefault();
+  const m=getMatch(ui.matchId),s=m?m.sets[ui.setIdx]:null;
+  switch(a){
+    case 'tab':ui.tab=v;window.scrollTo(0,0);break;
+    case 'bump':bump(el.dataset.k,1);return;
+    case 'undo':undo();return;
+    case 'rot':if(s){s.curRot=mod6(s.curRot-1+ +v)+1;save();}break;
+    case 'rotTo':if(s){s.curRot=+v;save();}break;
+    case 'pickSet':ui.setIdx=+v;break;
+    case 'setStatus':if(s){s.status=s.status===v?'':v;if(v==='Live'&&!m.status)m.status='Live';save();}break;
+    case 'copyLineup':if(s){const p=m.sets[ui.setIdx-1];s.lineup=p.lineup.slice();s.startRot=p.startRot;s.curRot=p.startRot;save();toast('Lineup copied');}break;
+    case 'addMatch':addMatch();ui.tab='matches';break;
+    case 'toggleMatch':ui.openMatch=ui.openMatch===v?null:v;break;
+    case 'mStatus':{const x=getMatch(el.dataset.id);x.status=x.status===v?'':v;save();break;}
+    case 'openSet':ui.matchId=el.dataset.id;ui.setIdx=+v;ui.tab='live';window.scrollTo(0,0);break;
+    case 'delMatch':{const x=getMatch(el.dataset.id);if(confirm('Delete Game '+x.no+'? This can\'t be undone (unless you have a backup).')){S.matches=S.matches.filter(y=>y!==x);S.log=S.log.filter(l=>l.m!==x.id);if(ui.matchId===x.id)ui.matchId=S.matches.length?S.matches[S.matches.length-1].id:null;save();}break;}
+    case 'reviewSet':{const x=getMatch(el.dataset.m);ui.rf={ev:x?+x.eventId||0:0,m:el.dataset.m,s:+el.dataset.s};ui.tab='review';window.scrollTo(0,0);break;}
+    case 'reviewMatch':{const x=getMatch(el.dataset.m);ui.rf={ev:x?+x.eventId||0:0,m:el.dataset.m,s:0};ui.tab='review';window.scrollTo(0,0);break;}
+    case 'reviewEv':ui.rf={ev:+v,m:0,s:0};ui.tab='review';window.scrollTo(0,0);break;
+    case 'useTop':{if(!s){toast('Pick a match in Live first');return;}const l=v.split(',');if(KEYS.some(k=>setTotals(s)[k]>0)&&!confirm('Replace the lineup for '+matchLabel(m)+' Set '+(ui.setIdx+1)+'? It already has tallies.'))return;s.lineup=l;s.startRot=1;s.curRot=1;save();ui.tab='live';toast('Lineup set');break;}
+    case 'addNum':{const i=document.getElementById('newNum');const n=i.value.trim();if(!n)return;if(!S.roster.includes(n))S.roster.push(n);save();break;}
+    case 'delNum':if(confirm('Remove #'+v+' from the roster? Past stats stay.')){S.roster=S.roster.filter(x=>x!==v);save();}break;
+    case 'addEv':{const id=S.events.reduce((a,x)=>Math.max(a,x.id),0)+1;S.events.push({id,name:'Event '+id});save();break;}
+    case 'delEv':{const id=+v;if(S.matches.some(x=>+x.eventId===id)){toast('Move its matches first');return;}S.events=S.events.filter(x=>x.id!==id);save();break;}
+    case 'export':download('durham-attack-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S,null,1),'application/json');return;
+    case 'csv':download('durham-attack-stats.csv',csv(),'text/csv');return;
+    case 'import':document.getElementById('importFile').click();return;
+    case 'loadSite':fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{if(confirm('Replace everything on this device with the site\'s data.json?')){S=normalize(j);ui.matchId=S.matches.length?S.matches[S.matches.length-1].id:null;save();render();toast('Loaded');}}).catch(()=>toast('No data.json found on the site'));return;
+    case 'reset':if(confirm('Erase all data on this device? Download a backup first if you need it.')){S=defaultState();ui.matchId=null;save();}break;
+  }
+  render();
+});
+document.addEventListener('change',e=>{
+  const el=e.target.closest('[data-ch]');if(!el)return;
+  const c=el.dataset.ch,val=el.value;
+  const m=getMatch(ui.matchId),s=m?m.sets[ui.setIdx]:null;
+  switch(c){
+    case 'pickMatch':ui.matchId=val;ui.setIdx=0;break;
+    case 'lineup':s.lineup[+el.dataset.p-1]=val;save();break;
+    case 'startRot':s.startRot=+val;s.curRot=+val;save();break;
+    case 'cell':{const n=Math.max(0,parseInt(val,10)||0);s.rot[+el.dataset.r][el.dataset.k]=n;if(!s.status)s.status='Live';save();break;}
+    case 'mEvent':getMatch(el.dataset.id).eventId=val?+val:'';save();break;
+    case 'mDate':getMatch(el.dataset.id).date=val;save();break;
+    case 'mOpp':getMatch(el.dataset.id).opponent=val.trim();save();break;
+    case 'evName':S.events.find(x=>x.id===+el.dataset.id).name=val.trim();save();break;
+    case 'rfEv':ui.rf.ev=+val;{const x=getMatch(ui.rf.m);if(x&&ui.rf.ev&&+x.eventId!==ui.rf.ev)ui.rf.m=0;}break;
+    case 'rfM':ui.rf.m=val==='0'?0:val;break;
+    case 'rfS':ui.rf.s=+val;break;
+  }
+  render();
+});
+document.getElementById('importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j.matches||!j.roster)throw 0;if(confirm('Replace everything on this device with "'+f.name+'"?')){S=normalize(j);ui.matchId=S.matches.length?S.matches[S.matches.length-1].id:null;save();render();toast('Imported');}}
+  catch(err){toast('That file isn\'t a tracker backup');}
+  e.target.value='';
+});
+load().then(render);
+</script>
+</body>
+</html>
