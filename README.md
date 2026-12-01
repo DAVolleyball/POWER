@@ -6,13 +6,16 @@ A one-page web app that replaces the Excel season workbook. It tracks rally outc
 
 ## Tabs
 - **Live**: tap counters during a set. Includes the score, a court view of the current rotation, a Rotate button, Undo, the starting lineup, and an editable tally table for corrections.
-- **Matches**: the match register (tournament, date, opponent, status). Open any set to track it or review it.
+- **Matches**: the match register (tournament, date, opponent, status), with a Tournaments panel at the top to add, edit and delete tournaments. Open any set to track it or review it.
 - **Review**: filter by tournament, match or set. Shows:
   - **Top lineup**: each player placed in the spot (P1–P6) where the team wins the most rallies with them there.
   - **Best position for each player**: rally win % at every court position.
   - Results by rotation (with ranks), plus results by server.
 - **Season**: records, rally win %, serve %, serve-receive and free-ball pass averages, and a table for each tournament.
-- **Team**: roster numbers, tournament names, and backup/import/CSV export.
+- **Team**: roster numbers, tournaments (add, edit, delete), theme (Dark / Light / Auto), and backup/import/CSV export.
+
+## Theme
+Dark is the default. Tap the button at the top right to cycle Auto → Light → Dark, or pick one on the Team tab. The choice is saved on each device and shared with the regular-season app.
 
 ## Data
 - Data saves automatically in the browser on each device (localStorage).
